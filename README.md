@@ -1,6 +1,6 @@
 # DONKEY KONG JR. CALCULUS
 
-**Page + in-browser patcher: https://itsbigcforme67.github.io/dkjr-calculus/**
+**Page: https://itsbigcforme67.github.io/dkjr-calculus/**
 **Download: [v1.0 release](https://github.com/itsbigcforme67/dkjr-calculus/releases/tag/v1.0)** (BPS patch; bring your own ROM)
 
 ![title](docs/img/title.png) ![exercise](docs/img/putnam.png) ![duel](docs/img/duel.png)

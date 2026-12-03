@@ -27,8 +27,6 @@
   table { border-collapse: collapse; width: 100%; font-size: 14px; }
   td, th { text-align:left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--dim); font-weight: 600; }
-  #status { margin-top: 12px; min-height: 1.6em; }
-  .ok { color: var(--green); } .bad { color: var(--pink); }
   ol li, ul li { margin: 4px 0; }
   .topics { display:flex; flex-wrap:wrap; gap:8px; margin: 8px 0 0; padding:0; list-style:none; }
   .topics li { border:1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 14px; }
@@ -46,7 +44,7 @@
         lim<sub>x→0</sub> (tan sin x − sin tan x)/x⁷.</p>
       <p>108 exercise questions across nine topics, from limits to Putnam problems, plus two head-to-head calculus duels.
         The game's own answer engine grades you. Every answer in the bank was checked by a computer algebra system before it went in.</p>
-      <p><a class="btn" href="#patch">Patch your ROM</a>
+      <p><a class="btn" href="#patch">Download</a>
          <a class="btn secondary" href="https://github.com/itsbigcforme67/dkjr-calculus/releases/tag/v1.0">Release v1.0</a></p>
     </div>
     <figure><img class="nes" src="img/title.png" alt="Title screen: DONKEY KONG JR. CALCULUS"></figure>
@@ -69,25 +67,11 @@
     <figure><img class="nes" src="img/card.png" alt="Pause card"><figcaption>In the duels, pausing (START) shows the question big.</figcaption></figure>
   </div>
 
-  <h2 id="patch">Patch your ROM</h2>
+  <h2 id="patch">Download</h2>
   <div class="panel">
-    <p>You need your own dump of <b>Donkey Kong Jr. Math (USA, Europe)</b>. No ROM is provided here.
-       Patching happens in your browser; nothing is uploaded.</p>
-    <p><input type="file" id="rom" accept=".nes,.NES"> <button class="btn" id="go" disabled>Patch &amp; download</button></p>
-    <div id="status" class="mono"></div>
-    <details style="margin-top:10px"><summary>Or patch by hand</summary>
-      <p>Download <a href="dkjr_calculus_v1.0.bps">dkjr_calculus_v1.0.bps</a> (also on the
-        <a href="https://github.com/itsbigcforme67/dkjr-calculus/releases/tag/v1.0">release page</a>) and apply it with any BPS patcher,
-        for example <a href="https://www.marcrobledo.com/RomPatcher.js/">Rom Patcher JS</a>, Floating IPS or beat.</p>
-      <table>
-        <tr><th></th><th>Source ROM</th><th>Patched ROM</th></tr>
-        <tr><td>Size</td><td class="mono">24,592 bytes (16-byte iNES header)</td><td class="mono">65,552 bytes</td></tr>
-        <tr><td>CRC32</td><td class="mono">8622720C</td><td class="mono">3B73DB22</td></tr>
-        <tr><td>SHA-1</td><td class="mono">f1564e6814945708db2b94ddce153ed0d5c8f5f0</td><td class="mono">8f0618f516ecff325916c7a5e949c183d6cb1425</td></tr>
-        <tr><td>Without header</td><td class="mono">CRC32 0504B007</td><td class="mono">CRC32 7458C13E</td></tr>
-      </table>
-      <p>The patched game is mapper 3 (CNROM, 32&nbsp;KB PRG + 32&nbsp;KB CHR) and should run in any NES emulator or flash cart. The browser patcher above also accepts the same dump with a different header, or with no header.</p>
-    </details>
+    <p>Get the BPS patch from the <a href="https://github.com/itsbigcforme67/dkjr-calculus/releases/tag/v1.0">v1.0 release</a>
+       and apply it to your own dump of <b>Donkey Kong Jr. Math (USA, Europe)</b> with any BPS patcher. No ROM is provided here.</p>
+    <p><a class="btn" href="https://github.com/itsbigcforme67/dkjr-calculus/releases/tag/v1.0">Download v1.0</a></p>
   </div>
 
   <h2>How to play</h2>
@@ -109,64 +93,5 @@
     This site distributes a patch only; you need your own copy of the game.
   </footer>
 </main>
-<script>
-// --- CRC32 ---
-const T = new Uint32Array(256);
-for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
-const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-const hex = v => v.toString(16).toUpperCase().padStart(8, '0');
-
-// --- BPS ---
-function applyBPS(src, p) {
-  if (String.fromCharCode(...p.slice(0, 4)) !== 'BPS1') throw 'not a BPS patch';
-  let i = 4;
-  const rd = () => { let n = 0, s = 1; for (;;) { const x = p[i++]; n += (x & 0x7F) * s; if (x & 0x80) return n; s *= 128; n += s; } };
-  const ss = rd(), ts = rd(), ms = rd(); i += ms;
-  const out = new Uint8Array(ts); let o = 0, srel = 0, trel = 0;
-  const end = p.length - 12;
-  while (i < end) {
-    const d = rd(), len = (d >> 2) + 1, t = d & 3;
-    if (t === 0) { for (let k = 0; k < len; k++, o++) out[o] = src[o]; }
-    else if (t === 1) { for (let k = 0; k < len; k++) out[o++] = p[i++]; }
-    else if (t === 2) { const v = rd(); srel += (v & 1 ? -1 : 1) * (v >> 1); for (let k = 0; k < len; k++) out[o++] = src[srel++]; }
-    else { const v = rd(); trel += (v & 1 ? -1 : 1) * (v >> 1); for (let k = 0; k < len; k++) out[o++] = out[trel++]; }
-  }
-  const le = j => (p[j] | p[j+1] << 8 | p[j+2] << 16 | p[j+3] << 24) >>> 0;
-  if (crc32(src) !== le(p.length - 12)) throw 'source CRC mismatch';
-  if (crc32(out) !== le(p.length - 8)) throw 'output CRC mismatch';
-  return out;
-}
-
-const HEADER = [0x4E,0x45,0x53,0x1A,0x01,0x01,0x01,0x08,0x00,0x00,0x00,0x00,0x02,0x00,0x00,0x01];
-const SRC_CRC = 0x8622720C, BODY_CRC = 0x0504B007;
-const st = document.getElementById('status'), go = document.getElementById('go');
-let rom = null;
-const say = (msg, cls) => { st.textContent = msg; st.className = 'mono ' + (cls || ''); };
-
-document.getElementById('rom').addEventListener('change', async e => {
-  rom = null; go.disabled = true;
-  const f = e.target.files[0]; if (!f) return;
-  let b = new Uint8Array(await f.arrayBuffer());
-  if (crc32(b) === SRC_CRC) { rom = b; }
-  else {
-    const body = b.length === 24592 ? b.slice(16) : b.length === 24576 ? b : null;
-    if (body && crc32(body) === BODY_CRC) { rom = new Uint8Array(24592); rom.set(HEADER, 0); rom.set(body, 16); }
-  }
-  if (rom) { say('✓ Donkey Kong Jr. Math (USA, Europe) recognised (CRC32 8622720C).', 'ok'); go.disabled = false; }
-  else say('✗ Not the expected ROM (got CRC32 ' + hex(crc32(b)) + ', ' + b.length + ' bytes). Need Donkey Kong Jr. Math (USA, Europe), CRC32 8622720C.', 'bad');
-});
-
-go.addEventListener('click', async () => {
-  try {
-    const p = new Uint8Array(await (await fetch('dkjr_calculus_v1.0.bps')).arrayBuffer());
-    const out = applyBPS(rom, p);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([out], { type: 'application/octet-stream' }));
-    a.download = 'Donkey Kong Jr. Calculus (v1.0).nes';
-    a.click();
-    say('✓ Patched (CRC32 ' + hex(crc32(out)) + '). Download started.', 'ok');
-  } catch (err) { say('✗ ' + err, 'bad'); }
-});
-</script>
 </body>
 </html>
