@@ -16,9 +16,9 @@ DSEED   = $07E8     ; 0-23 start inside the 24 questions
 DSEEDOK = $07E9     ; nonzero once DSEED is chosen
 
 LC9EC   = $C9EC     ; original: pause the game
-LDFC8   = $DFC8     ; original: demo target (18)
 LDFD8   = $DFD8     ; original: draw Papa's sign
 CARDEND = $07EA     ; card step to stop at
+DEMON   = $07EB     ; attract demo rounds
 
 PROBNUM = $0402     ; problem number in the set (1-10), game's own counter
 OPA     = $0498     ; operand A digits, little-endian (game's own)
@@ -288,7 +288,7 @@ walk_rows:
         jmp walk_rows
 @x:     rts
 
-; A = row, X = nametable high byte; ($02) = len, tiles (pre-centred). 28 tiles from column 2.
+; A = row, X = nametable high byte; ($02) = len, tiles (pre-centred). 24 tiles from column 4.
 put28:  sta $05
         lsr
         lsr
@@ -306,7 +306,7 @@ put28:  sta $05
         asl
         asl
         clc
-        adc #2
+        adc #4
         sta $2006
         ldy #0
         lda ($02),y
@@ -320,7 +320,7 @@ put28:  sta $05
         inx
         bne @c
 @p:     lda #$24
-@pl:    cpx #28
+@pl:    cpx #24
         bcs @r
         sta $2007
         inx
@@ -367,7 +367,18 @@ card_clear:
 duel_hook:
         lda $4C
         beq @q
-        jmp LDFC8           ; attract demo: original target
+        inc DEMON           ; attract demo: its inputs build 18, so a question worth 18
+        lda DEMON
+        and #3
+        asl
+        tax
+        lda dtable_demo,x
+        sta $02
+        lda dtable_demo+1,x
+        sta $03
+        lda #<hdr_a
+        ldy #>hdr_a
+        jmp @got
 @q:     lda DSEEDOK
         bne :+
         lda $19             ; random 0-23

@@ -36,6 +36,7 @@ Original: NROM-128 (16 KB PRG at $C000, 8 KB CHR, no free space). Hack: mapper 3
 | $F945-$F99E | board rows | topic names |
 | $F638.. | MATH logo rows | CALCULUS logo tiles (bank 2) |
 | $DFC4 | LDA $4C; BEQ       | JMP duel_hook: after the original random target, replace it with a duel question (digits $051E-$0520, sign $0521); Papa's small-sign tiles $051A-$051D become the wide sign's bottom edge; queue the wide sign + pause card |
+| (demo) | target 18 | same 18, shown as one of 4 calculus questions worth 18 (bank.load_duel_demo), so the recorded demo inputs still win |
 | $F88E-$F8BD | box/WIN screen records | boxes rows 3-5 -> 5-7, WIN row 6 -> 4 |
 | $C24F-$C254 | box value addresses (row 4) | row 6 (+$40) |
 | $C279 | box erase/redraw base $2062/$2073 | $20A2/$20B3 |
@@ -48,7 +49,8 @@ Calculate A/B: in play $4A = 1 for both; $EF = 0 for A (2-digit targets 10-99), 
 $4C = attract demo (left alone). $EB = paused; pausing shows nametable 1 (Papa + PAUSE)
 with sprites off. The win check ($D4F4 -> $D52C) compares the player's value ($03F2 sign,
 $03F4.. digits) with $051E-$0521, so the override needs nothing else.
-Wide sign (tools/sign.py): rows 0-3 of nametable 0, 2 text lines x 28 tiles, built from
+Wide sign (tools/sign.py): rows 0-3 of nametable 0, corners at columns 3/28 (inside the
+visible area; columns 1/30 got cut off by overscan), 2 text lines x 24 tiles, built from
 Papa's own sign corner/stick tiles plus 5 cut pieces; row 4 cols 14-17 get stick + hands
 without the old border. Drawn one row per NMI right after the target is made (bottom row
 first, so it covers the small sign Papa's raise pose draws a few frames earlier). The

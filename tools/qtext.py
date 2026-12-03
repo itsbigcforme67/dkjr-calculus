@@ -145,7 +145,7 @@ PAUSE_USED = set(range(0x00, 0x25)) | {0x95, 0x9A, 0x9F, 0x90, 0x50, 0x51, 0x52,
 DUEL_SLOT_LIST = [t for t in range(0x100) if t not in PAUSE_USED | CALC_USED]
 
 EX = TileSet(SLOT_LIST)          # bank 1: board + calc exercise
-DUEL = TileSet(DUEL_SLOT_LIST, 28)   # bank 3: Calculate A/B (Papa's wide sign + pause card)
+DUEL = TileSet(DUEL_SLOT_LIST, 24)   # bank 3: Calculate A/B (Papa's wide sign + pause card)
 SLOTS, TILES = EX.SLOTS, EX.TILES
 
 

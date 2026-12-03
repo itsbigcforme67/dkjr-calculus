@@ -41,7 +41,8 @@ number on the vines with digits and the + - x / islands, exactly like Calculate 
 First to hit it wins the round. Pausing (START) also shows the question big.
 - CALC DUEL (A): quick questions, answers 10-99.
 - SIGNED DUEL (B): answers from -999 to 999 (players start on a number, as in B).
-24 questions each, all machine-checked. The attract demo is unchanged.
+24 questions each, all machine-checked. The attract demo shows calculus too (questions
+worth 18, which is what its recorded inputs build).
 
 ## How it works
 

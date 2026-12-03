@@ -559,7 +559,7 @@ def load(q):
 
 
 # ==================================================================== DUELS
-# Shown on Papa's wide sign: at most 2 rows of 28 tiles.
+# Shown on Papa's wide sign: at most 2 rows of 24 tiles.
 # Calculate A -> CALC DUEL: quick questions, answers 10..99 (the target is 2 digits).
 # Calculate B -> SIGNED DUEL: answers -999..-10 or 10..999 (B targets carry a sign).
 def load_duel_a(q):
@@ -585,7 +585,7 @@ def load_duel_a(q):
     q(['{it}^2', '{ib}_-_2 (x^3+5) dx'], 20, lambda: sp.integrate(x**3 + 5, (x, -2, 2)))
     q(['f(x) = {rt}x', "f'(1/400) = ?"], 10, lambda: sp.diff(sp.sqrt(x), x).subs(x, sp.Rational(1, 400)))
     q(['{st}^1^0', '{sb}_k_=_1 k'], 55, lambda: sp.summation(k, (k, 1, 10)))
-    q(['A = AREA BETWEEN y=x, y=x^2', 'FIND 60 A'], 10,
+    q(['A = AREA BETWEEN', 'y=x AND y=x^2,  FIND 60 A'], 10,
       lambda: 60 * sp.integrate(x - x**2, (x, 0, 1)))
     q(['f(x) = x^3+x^2', "f''(5) = ?"], 32, lambda: sp.diff(x**3 + x**2, x, 2).subs(x, 5))
 
@@ -600,7 +600,7 @@ def load_duel_b(q):
     q(['f(x) = 999 cos x', "f'({pi}/2) = ?"], -999, lambda: sp.diff(999 * sp.cos(x), x).subs(x, pi / 2))
     q(['f(x) = e^-^3^x', "f'''(0) = ?"], -27, lambda: sp.diff(sp.exp(-3 * x), x, 3).subs(x, 0))
     q(['{it}^1', '{ib}_0 100 ln x dx'], -100, lambda: sp.integrate(100 * sp.log(x), (x, 0, 1)))
-    q(['f(x) = ln(1+x)    f^(^6^)(0) = ?'], -120, lambda: sp.diff(sp.log(1 + x), x, 6).subs(x, 0))
+    q(['f(x) = ln(1+x)', 'f^(^6^)(0) = ?'], -120, lambda: sp.diff(sp.log(1 + x), x, 6).subs(x, 0))
     q(['f(x) = x^2 sin x', 'f^(^5^)(0) = ?'], -20, lambda: sp.diff(x**2 * sp.sin(x), x, 5).subs(x, 0))
     q(['MIN OF x^3 - 27x', 'FOR x POSITIVE'], -54,
       lambda: sp.Min(*[(x**3 - 27 * x).subs(x, c) for c in sp.solve(sp.diff(x**3 - 27 * x, x), x) if c > 0]))
@@ -614,6 +614,14 @@ def load_duel_b(q):
     q(['{it}^3', '{ib}_0 (x^2-9) dx'], -18, lambda: sp.integrate(x**2 - 9, (x, 0, 3)))
     q(['f(x) = 100/(1+x)', "f'(1) = ?"], -25, lambda: sp.diff(100 / (1 + x), x).subs(x, 1))
     q(['lim ({rt}(x^2-30x) - x)', 'x{to}{inf}'], -15, lambda: sp.limit(sp.sqrt(x**2 - 30 * x) - x, x, oo))
-    q(['f(x) = x e^-^x    f^(^1^0^)(0) = ?'], -10, lambda: sp.diff(x * sp.exp(-x), x, 10).subs(x, 0))
-    q(['f(x) = x^3, ONE NEWTON STEP', 'FROM x = 30, NEXT x = ?'], 20,
+    q(['f(x) = x e^-^x', 'f^(^1^0^)(0) = ?'], -10, lambda: sp.diff(x * sp.exp(-x), x, 10).subs(x, 0))
+    q(['f(x) = x^3  NEWTON STEP', 'FROM x = 30, NEXT x = ?'], 20,
       lambda: 30 - sp.Integer(30)**3 / (3 * sp.Integer(30)**2))
+
+
+# Attract demo: its recorded inputs always build 18, so these all equal 18.
+def load_duel_demo(q):
+    q(['{it}^3', '{ib}_0 4x dx'], 18, lambda: sp.integrate(4 * x, (x, 0, 3)))
+    q(['f(x) = 3x^2', "f'(3) = ?"], 18, lambda: sp.diff(3 * x**2, x).subs(x, 3))
+    q(['lim sin(18x)/x', 'x{to}0'], 18, lambda: lim0(sp.sin(18 * x) / x))
+    q(['{st}^i', '{sb}_n_=_0 9/2^n'], 18, lambda: sp.summation(9 / 2**n, (n, 0, oo)))

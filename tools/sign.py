@@ -29,8 +29,9 @@ def make(chr0):
     B2 = D.add('sign_b2', b2)
     S1 = D.add('sign_s1', s1)
     S2 = D.add('sign_s2', s2)
-    row0 = [0x24, 0x95] + [T] * 13 + [0x9A, 0x9F] + [T] * 13 + [0x90, 0x24]
-    row3 = [0x24, 0x91] + [B] * 13 + [0x96, B2] + [B] * 13 + [0xF8, 0x24]
+    # corners at columns 3 and 28: inside the area TVs and emulators actually show
+    row0 = [0x24] * 3 + [0x95] + [T] * 11 + [0x9A, 0x9F] + [T] * 11 + [0x90] + [0x24] * 3
+    row3 = [0x24] * 3 + [0x91] + [B] * 11 + [0x96, B2] + [B] * 11 + [0xF8] + [0x24] * 3
     hands = [0x24, S1, S2, 0x24]
     assert len(row0) == 32 and len(row3) == 32
     return row0, row3, hands
