@@ -288,7 +288,7 @@ walk_rows:
         jmp walk_rows
 @x:     rts
 
-; A = row, X = nametable high byte; ($02) = len, tiles (pre-centred). 24 tiles from column 4.
+; A = row, X = nametable high byte; ($02) = len, tiles (pre-centred). 28 tiles from column 2.
 put28:  sta $05
         lsr
         lsr
@@ -306,7 +306,7 @@ put28:  sta $05
         asl
         asl
         clc
-        adc #4
+        adc #2
         sta $2006
         ldy #0
         lda ($02),y
@@ -320,7 +320,7 @@ put28:  sta $05
         inx
         bne @c
 @p:     lda #$24
-@pl:    cpx #24
+@pl:    cpx #28
         bcs @r
         sta $2007
         inx

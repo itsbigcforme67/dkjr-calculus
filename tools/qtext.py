@@ -6,13 +6,13 @@ deduplicated across the whole question bank.
 """
 import glyphs
 
-# free BG tiles in bank 1: the title logo tiles (never on these screens) except the answer
-# box / line tiles, plus tiles a full play-through of the exercise and the board never show
-# (checked with work/fullset.py on the original and the hack; $81/$82 = the '?' box at the
-# top after a reveal, found by work/revseen.py).
-SLOT_LIST = [t for t in range(0xA3, 0xF5) if t not in (0xC4, 0xC5)] + [
-    0x40, 0x41, 0x44, 0x45, 0x48, 0x49, 0x4C, 0x4D, 0x54, 0x55, 0x56, 0x57, 0x59, 0x5C, 0x5D,
-    0x68, 0x6F, 0x70] + [t for t in range(0x73, 0x85) if t not in (0x81, 0x82)] + [0x8A, 0x8B, 0x8C, 0xF9, 0xFA, 0xFB, 0xFC, 0xFD, 0xFF]
+# free BG tiles in bank 1 (board + calc exercise): every tile id that a full exercise set,
+# the "?" reveal and the topic board (incl. Papa's SELECT sign and sitting pose) never show,
+# minus the font letters our own text uses (work/fullset_o2.py + work/boardscan.py, original ROM).
+SLOT_LIST = [int(v, 16) for v in '''13 23 58 59 5A 5B 5C 5D 5E 5F 60 61 62 63 64 68 6F 70 73 74 75 76 77 78 79
+    7A 7B 7C 7D 7E 7F 80 83 84 8A 8B 8C A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF B0 B1 B2 B3 B4 B5 B6 B7 B8 B9 BA
+    BB BC BD BE BF C0 C1 C2 C3 C6 C7 C8 C9 CA CB CC CD CE CF D0 D1 D2 D3 D4 D5 D6 D7 D8 D9 DA DB DC DD DE DF E0
+    E1 E2 E3 E4 E5 E6 E7 E8 E9 EA EB EC ED EE EF F0 F1 F2 F3 F4 F5 F6 F9 FA FB FC FD FE FF'''.split()]
 WIDTH = 22                   # question area: rows 6-10, columns 9-30
 ROWS = 5
 
@@ -145,7 +145,7 @@ PAUSE_USED = set(range(0x00, 0x25)) | {0x95, 0x9A, 0x9F, 0x90, 0x50, 0x51, 0x52,
 DUEL_SLOT_LIST = [t for t in range(0x100) if t not in PAUSE_USED | CALC_USED]
 
 EX = TileSet(SLOT_LIST)          # bank 1: board + calc exercise
-DUEL = TileSet(DUEL_SLOT_LIST, 24)   # bank 3: Calculate A/B (Papa's wide sign + pause card)
+DUEL = TileSet(DUEL_SLOT_LIST, 28)   # bank 3: Calculate A/B (Papa's wide sign + pause card)
 SLOTS, TILES = EX.SLOTS, EX.TILES
 
 

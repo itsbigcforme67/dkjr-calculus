@@ -97,7 +97,7 @@ def duel_questions():
             # "f(x) = ..." over "f'(a) = ?" reads better as one line on the wide sign, if it fits
             if len(rows) == 2 and rows[0].startswith('f(x) =') and rows[1].startswith('f') and rows[1].endswith('= ?'):
                 one = rows[0] + '  ' + rows[1]
-                if qtext.measure(one) <= 24:
+                if qtext.measure(one) <= 28:
                     rows = [one]
             qs.append(Q(rows, a, c, qtext.DUEL))
         f(add)

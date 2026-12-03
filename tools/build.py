@@ -81,7 +81,7 @@ def main():
             L.append('d%s%d:   .byte $%02X,%d,%d,%d' % (name, i, 0x86 if q.answer < 0 else 0x85, v // 100, v // 10 % 10, v % 10))
             rows = [r for r in q.tiles if r]
             w = max(len(r) for r in rows)
-            pad = (24 - w) // 2
+            pad = (28 - w) // 2
             if len(rows) == 1:
                 L.append('        .byte 0')                     # one-liners go on the sign's lower row
             for r in rows:
@@ -89,7 +89,7 @@ def main():
                 L.append('        .byte %d%s' % (len(r), ''.join(',$%02X' % t for t in r)))
     for lab, txt in (('hdr_a', 'MAKE THIS NUMBER'), ('hdr_b', 'MAKE THIS (+ OR -)'), ('ftr', 'PRESS START TO RACE')):
         t = qtext.DUEL.encode(txt)
-        pad = (24 - len(t)) // 2
+        pad = (28 - len(t)) // 2
         t = [0x24] * pad + t
         L.append('%s:  .byte %d%s' % (lab, len(t), ''.join(',$%02X' % v for v in t)))
     open(os.path.join(BUILD, 'duel.inc'), 'w').write('\n'.join(L) + '\n')

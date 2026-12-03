@@ -49,8 +49,8 @@ Calculate A/B: in play $4A = 1 for both; $EF = 0 for A (2-digit targets 10-99), 
 $4C = attract demo (left alone). $EB = paused; pausing shows nametable 1 (Papa + PAUSE)
 with sprites off. The win check ($D4F4 -> $D52C) compares the player's value ($03F2 sign,
 $03F4.. digits) with $051E-$0521, so the override needs nothing else.
-Wide sign (tools/sign.py): rows 0-3 of nametable 0, corners at columns 3/28 (inside the
-visible area; columns 1/30 got cut off by overscan), 2 text lines x 24 tiles, built from
+Wide sign (tools/sign.py): rows 0-3 of nametable 0, corners at columns 1/30 (owner prefers
+the wide sign even if a TV crops the corners), 2 text lines x 28 tiles, built from
 Papa's own sign corner/stick tiles plus 5 cut pieces; row 4 cols 14-17 get stick + hands
 without the old border. Drawn one row per NMI right after the target is made (bottom row
 first, so it covers the small sign Papa's raise pose draws a few frames earlier). The
@@ -63,6 +63,10 @@ Bank choice (every NMI): title -> 2; $4A >= 2 -> 1; Calculate A/B -> 3. When lea
 bank is held one extra frame because the game clears the title a frame after $49 drops.
 The NMI hook adds a little time per frame, so the game's random numbers in Calculate A/B
 come out different from the original; the graphics are identical.
+
+Bug fixed 2026-12-03: the first bank-1 tile list came from one board snapshot and reclaimed
+$54-$57 (Papa's SELECT sign) and $40-$4D (his sitting pose). The list is now built from
+scans of the whole board + exercise flow on the original (see qtext.SLOT_LIST).
 
 ## Question bank
 Duel sets: `bank.load_duel_a/_b` (24 each), typeset with their own tile set (`qtext.DUEL`).

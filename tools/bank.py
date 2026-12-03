@@ -559,7 +559,7 @@ def load(q):
 
 
 # ==================================================================== DUELS
-# Shown on Papa's wide sign: at most 2 rows of 24 tiles.
+# Shown on Papa's wide sign: at most 2 rows of 28 tiles.
 # Calculate A -> CALC DUEL: quick questions, answers 10..99 (the target is 2 digits).
 # Calculate B -> SIGNED DUEL: answers -999..-10 or 10..999 (B targets carry a sign).
 def load_duel_a(q):
