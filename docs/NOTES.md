@@ -35,9 +35,12 @@ Original: NROM-128 (16 KB PRG at $C000, 8 KB CHR, no free space). Hack: mapper 3
 | $F6D9, $F90B | "+-×÷ EXERCISE" | "CALC EXERCISE" |
 | $F945-$F99E | board rows | topic names |
 | $F638.. | MATH logo rows | CALCULUS logo tiles (bank 2) |
-| $DFC4 | LDA $4C; BEQ       | JMP duel_hook: after the original random target, replace it with a duel question (digits $051E-$0520, sign $0521, Papa's sign tiles $051A-$051D = " ?? "), queue the card, JSR $C9EC (pause) |
-| $CA16 | STA $2000 (pause page on) | JSR pause_on: also CHR bank 3 in Calculate A/B |
-| $C9DF | STA $2000 (pause page off) | JSR pause_off: back to bank 0 |
+| $DFC4 | LDA $4C; BEQ       | JMP duel_hook: after the original random target, replace it with a duel question (digits $051E-$0520, sign $0521); Papa's small-sign tiles $051A-$051D become the wide sign's bottom edge; queue the wide sign + pause card |
+| $F88E-$F8BD | box/WIN screen records | boxes rows 3-5 -> 5-7, WIN row 6 -> 4 |
+| $C24F-$C254 | box value addresses (row 4) | row 6 (+$40) |
+| $C279 | box erase/redraw base $2062/$2073 | $20A2/$20B3 |
+| $E116 | win-mark sprite Y $30 | $20 |
+| $F766 | attributes rows 0-3 | palette 2 (white) for the sign |
 | $F6BD/$F6CB | CALCULATE A/B | CALC DUEL / SIGNED DUEL |
 
 Calculate A/B: in play $4A = 1 for both; $EF = 0 for A (2-digit targets 10-99), 1 for B
@@ -45,12 +48,16 @@ Calculate A/B: in play $4A = 1 for both; $EF = 0 for A (2-digit targets 10-99), 
 $4C = attract demo (left alone). $EB = paused; pausing shows nametable 1 (Papa + PAUSE)
 with sprites off. The win check ($D4F4 -> $D52C) compares the player's value ($03F2 sign,
 $03F4.. digits) with $051E-$0521, so the override needs nothing else.
-Question card: drawn into nametable 1 rows 3-11 (attributes $27C0-$27D7 = palette 2) one
-row per NMI; sel_hook clears it again before the calc exercise uses its own pause page.
-CHR bank 3: copy of bank 0 with the duel glyphs in every tile the pause page doesn't use.
-Bank 0 tile $E3 (old MATH logo piece) = '?'.
+Wide sign (tools/sign.py): rows 0-3 of nametable 0, 2 text lines x 28 tiles, built from
+Papa's own sign corner/stick tiles plus 5 cut pieces; row 4 cols 14-17 get stick + hands
+without the old border. Drawn one row per NMI right after the target is made (bottom row
+first, so it covers the small sign Papa's raise pose draws a few frames earlier). The
+pause page (nametable 1) also gets a big card. sel_hook clears that card before the calc
+exercise uses its own pause page.
+CHR bank 3 is used for all of Calculate A/B: bank 0 + sign pieces + duel glyphs in every
+tile those screens never show (work/calcscan.py: 103 used, list in qtext.CALC_USED).
 
-Bank choice (every NMI): title -> 2; $4A >= 2 -> 1; Calculate A/B with the pause page showing -> 3; else 0. When leaving the title the logo
+Bank choice (every NMI): title -> 2; $4A >= 2 -> 1; Calculate A/B -> 3. When leaving the title the logo
 bank is held one extra frame because the game clears the title a frame after $49 drops.
 The NMI hook adds a little time per frame, so the game's random numbers in Calculate A/B
 come out different from the original; the graphics are identical.

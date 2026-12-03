@@ -6,8 +6,8 @@ Done, playable:
 - Tested headless: full 10-question sets (bot), "?" reveal, B clear, transitions,
   Calculate A/B unchanged graphically.
 
-- Calculate A/B -> CALC DUEL / SIGNED DUEL (2026-12-03): question card on the pause page,
-  "??" sign, auto-pause each round, 24+24 verified questions. Tested: card shows, round win
+- Calculate A/B -> CALC DUEL / SIGNED DUEL (2026-12-03): question on Papa's wide sign at
+  the top (boxes + WIN moved down, owner's layout idea), big card on the pause page, 24+24 verified questions. Tested: card shows, round win
   (forced player total) is awarded, next round brings a new card, demo unchanged, exercise
   pause page cleared afterwards. Not tested: a full human-style 2P race (no bot for vines).
 

@@ -5,6 +5,8 @@ def base(s):
     if i>=0: return i-(3*32+8)
     i=s.find(bytes([0x0C,0x0A,0x15,0x0C,0x1E,0x15,0x0A,0x1D,0x0E,0x24,0x0A]))  # title menu
     if i>=0: return i-(19*32+11)
+    i=s.find(bytes([0x25]+[0x2B]*9+[0x28]))   # calc A/B player box, row 3 col 2
+    if i>=0: return i-(3*32+2)
     return VR
 def nt(path, n=0):
     s=open(path,'rb').read(); b=base(s); return s[b+n*0x400:b+n*0x400+0x400]

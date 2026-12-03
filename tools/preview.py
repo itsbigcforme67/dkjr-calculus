@@ -51,18 +51,20 @@ def duels(out):
     c = bytearray(rom[16 + 0x4000:16 + 0x6000])
     da, db = questions.duel_questions()
     for t, bm in qtext.DUEL.TILES.items():
-        c[0x1000 + t * 16:0x1000 + t * 16 + 16] = glyphs.tile_bytes(bm, 1)
+        c[0x1000 + t * 16:0x1000 + t * 16 + 16] = bm if isinstance(bm, bytes) else glyphs.tile_bytes(bm, 1)
     for name, qs in (('A_CALC_DUEL', da), ('B_SIGNED_DUEL', db)):
-        W, H = 22 * 8 + 16, 7 * 8 + 8
-        sheet = Image.new('RGB', (W * 4, H * 6), (0, 0, 0))
+        W, H = 28 * 8 + 16, 4 * 8 + 8
+        sheet = Image.new('RGB', (W * 3, H * 8), (0, 0, 0))
         for i, q in enumerate(qs):
-            ox, oy = (i % 4) * W + 8, (i // 4) * H + 4
-            for r, row in enumerate(q.tiles):
+            ox, oy = (i % 3) * W + 8, (i // 3) * H + 4
+            rows = [r for r in q.tiles if r]
+            pad = (28 - max(len(r) for r in rows)) // 2
+            for r, row in enumerate(rows):
                 for cx, t in enumerate(row):
-                    draw_tile(sheet, c, t, ox + cx * 8, oy + r * 8, (255, 255, 255))
-            ans = [glyphs.GAME_FONT[ch] for ch in str(q.answer)]
+                    draw_tile(sheet, c, t, ox + (pad + cx) * 8, oy + r * 8, (255, 255, 255))
+            ans = [glyphs.GAME_FONT[ch] for ch in str(q.answer).replace('-', '-')]
             for cx, t in enumerate(ans):
-                draw_tile(sheet, c, t, ox + (22 - len(ans) + cx) * 8, oy + 6 * 8, (120, 255, 120))
+                draw_tile(sheet, c, t, ox + (28 - len(ans) + cx) * 8, oy + 3 * 8, (120, 255, 120))
         sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save(os.path.join(out, name + '.png'))
 
 

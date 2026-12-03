@@ -35,10 +35,10 @@ Needs ca65/ld65 (cc65, unpacked in `~/tools/cc65`) and Python with sympy, mpmath
 
 ## CALC DUEL / SIGNED DUEL (the old Calculate A / B, 2 players)
 
-Each round the game pauses on Papa holding up a calculus question; his sign in the play
-field just says "??". Work out the answer, press START, and race to build that number on
-the vines with digits and the + - x / islands, exactly like Calculate A/B. First to hit
-it wins the round. Press START any time to pause and read the question again.
+Papa holds the question up on a wide sign across the top of the screen (the WIN labels
+and the players' boxes moved down to make room). Work it out and race to build that
+number on the vines with digits and the + - x / islands, exactly like Calculate A/B.
+First to hit it wins the round. Pausing (START) also shows the question big.
 - CALC DUEL (A): quick questions, answers 10-99.
 - SIGNED DUEL (B): answers from -999 to 999 (players start on a number, as in B).
 24 questions each, all machine-checked. The attract demo is unchanged.

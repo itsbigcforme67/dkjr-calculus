@@ -18,8 +18,7 @@ DSEEDOK = $07E9     ; nonzero once DSEED is chosen
 LC9EC   = $C9EC     ; original: pause the game
 LDFC8   = $DFC8     ; original: demo target (18)
 LDFD8   = $DFD8     ; original: draw Papa's sign
-QMARK   = $E3       ; '?' tile placed in CHR banks 0/3 (an old MATH-logo tile)
-CARDCOL = 5
+CARDEND = $07EA     ; card step to stop at
 
 PROBNUM = $0402     ; problem number in the set (1-10), game's own counter
 OPA     = $0498     ; operand A digits, little-endian (game's own)
@@ -45,11 +44,7 @@ nmi_hook:
         lda $4A
         cmp #2
         bcs @set
-        ldx #0              ; Calculate A/B -> original bank ...
-        lda $10
-        and #1
-        beq @set
-        ldx #3              ; ... unless the pause page (question card) is showing
+        ldx #3              ; Calculate A/B (race + pause page): bank 3 with the sign/math tiles
 @set:   lda LASTD           ; leaving the title: the game clears it a frame later,
         stx LASTD           ; so keep the logo bank for one more frame
         cmp #2
@@ -164,18 +159,72 @@ draw_topic:
         sta PEND
         rts
 
-; ---------------------------------------------------------------- question card
-; Drawn into the second nametable, which Calculate A/B show while paused.
-; steps: 1 attributes, 2 header (row 3), 3-7 question (rows 5-9), 8 footer (row 11)
+; ---------------------------------------------------------------- duel sign + card
+; One step per NMI (CARDI = next step, CARDEND = stop), see the table at 'steps'.
 card_step:
         lda $10
         and #$FB
         sta $2000
         bit $2002
         lda CARDI
-        cmp #1
-        bne @rows
-        lda #$27            ; palette 2 (white text, like the PAUSE sign) for rows 0-11
+        asl
+        tax
+        lda steps-2,x
+        sta $02
+        lda steps-1,x
+        sta $03
+        jsr @go
+        inc CARDI
+        lda CARDI
+        cmp CARDEND
+        bcc :+
+        lda #0
+        sta CARDI
+:       rts
+@go:    jmp ($0002)
+
+; steps 1-5: Papa's wide sign (bottom first, it covers his old small sign); 6-10: pause card
+steps:  .word st_bot, st_hands, st_txt1, st_txt0, st_top
+        .word st_attr, st_head, st_cq0, st_cq1, st_foot
+
+st_bot: lda #<signbot
+        sta $02
+        lda #>signbot
+        sta $03
+        lda #3
+        jmp put32
+st_top: lda #<signtop
+        sta $02
+        lda #>signtop
+        sta $03
+        lda #0
+        jmp put32
+st_hands:
+        lda #$20            ; row 4, cols 14-17: stick + hands (no old border)
+        sta $2006
+        lda #$8E
+        sta $2006
+        ldx #0
+:       lda signhands,x
+        sta $2007
+        inx
+        cpx #4
+        bne :-
+        rts
+st_txt0:
+        lda #0
+        jsr qrow
+        lda #1
+        ldx #$20
+        jmp put28
+st_txt1:
+        lda #1
+        jsr qrow
+        lda #2
+        ldx #$20
+        jmp put28
+st_attr:
+        lda #$27            ; pause page rows 0-11: palette 2 (white text)
         sta $2006
         lda #$C0
         sta $2006
@@ -184,44 +233,45 @@ card_step:
 :       sta $2007
         dex
         bne :-
-        inc CARDI
         rts
-@rows:  cmp #2
-        bne @q
-        lda CARDH
-        sta $02
-        lda CARDH+1
-        sta $03
+st_head:
+        ldx #<CARDH
+        jsr ptr_from
         lda #3
-        bne @put
-@q:     cmp #8
-        beq @foot
-        sec
-        sbc #3              ; question row 0-4
-        tax
+        ldx #$24
+        jmp put28
+st_cq0: lda #0
+        jsr qrow
+        lda #6
+        ldx #$24
+        jmp put28
+st_cq1: lda #1
+        jsr qrow
+        lda #7
+        ldx #$24
+        jmp put28
+st_foot:
+        ldx #<CARDF
+        jsr ptr_from
+        lda #10
+        ldx #$24
+        jmp put28
+
+; ($02) <- word at $07xx + X (X = low byte of CARDH/CARDF)
+ptr_from:
+        lda $0700,x
+        sta $02
+        lda $0701,x
+        sta $03
+        rts
+
+; ($02) <- question row A (0/1) of CARDP
+qrow:   tax
         lda CARDP
         sta $02
         lda CARDP+1
         sta $03
-        jsr walk_rows
-        lda CARDI
-        clc
-        adc #2              ; screen row 5-9
-        bne @put
-@foot:  lda CARDF
-        sta $02
-        lda CARDF+1
-        sta $03
-        lda #11
-@put:   ldx #$24            ; nametable 1 high byte
-        jsr put_row
-        inc CARDI
-        lda CARDI
-        cmp #9
-        bcc :+
-        lda #0
-        sta CARDI
-:       rts
+        jmp walk_rows
 
 ; ($02) += len+1, X times
 walk_rows:
@@ -238,9 +288,8 @@ walk_rows:
         jmp walk_rows
 @x:     rts
 
-; A = screen row, X = nametable high byte ($20/$24); ($02) = len, tiles. Writes 22 tiles at CARDCOL.
-put_row:
-        sta $05
+; A = row, X = nametable high byte; ($02) = len, tiles (pre-centred). 28 tiles from column 2.
+put28:  sta $05
         lsr
         lsr
         lsr
@@ -257,7 +306,7 @@ put_row:
         asl
         asl
         clc
-        adc #CARDCOL
+        adc #2
         sta $2006
         ldy #0
         lda ($02),y
@@ -271,14 +320,33 @@ put_row:
         inx
         bne @c
 @p:     lda #$24
-@pl:    cpx #QWIDTH
+@pl:    cpx #28
         bcs @r
         sta $2007
         inx
         bne @pl
 @r:     rts
 
-; queue the blank card (clears the page before the calc exercise uses its own pause)
+; A = row (0-7) of nametable 0; ($02) = 32 tiles
+put32:  asl
+        asl
+        asl
+        asl
+        asl
+        tax
+        lda #$20
+        bit $2002
+        sta $2006
+        stx $2006
+        ldy #0
+:       lda ($02),y
+        sta $2007
+        iny
+        cpy #32
+        bne :-
+        rts
+
+; queue the blank card (clears the pause page before the calc exercise uses it)
 card_clear:
         lda #<blankrows
         sta CARDP
@@ -288,7 +356,9 @@ card_clear:
         sta CARDP+1
         sta CARDH+1
         sta CARDF+1
-        lda #1
+        lda #11
+        sta CARDEND
+        lda #6              ; card steps only
         sta CARDI
         rts
 
@@ -364,36 +434,16 @@ duel_hook:
         lda $03
         adc #0
         sta CARDP+1
-        lda #$24            ; Papa's sign: " ?? "
-        sta $051A
-        sta $051D
-        lda #QMARK
-        sta $051B
-        sta $051C
+        ldx #3              ; Papa's small sign row becomes the wide sign's bottom edge
+:       lda signbot+14,x
+        sta $051A,x
+        dex
+        bpl :-
+        lda #11
+        sta CARDEND
         lda #1
-        sta CARDI           ; draw the card
-        jsr LC9EC           ; and pause so the card shows
+        sta CARDI           ; card + wide sign
         jmp LDFD8
-
-; pause page on/off: keep the CHR bank in step with the nametable switch (was STA $2000)
-pause_on:
-        sta $2000
-        ldx $4A
-        cpx #2
-        bcs :+
-        ldx #3
-        lda banktbl,x
-        sta banktbl,x
-:       rts
-pause_off:
-        sta $2000
-        ldx $4A
-        cpx #2
-        bcs :+
-        ldx #0
-        lda banktbl,x
-        sta banktbl,x
-:       rts
 
 ; ---------------------------------------------------------------- board pick
 ; replaces "STY $EA / JSR $E6C9" at $E344 (Y = row 1-9)
@@ -475,6 +525,7 @@ draw_hook:
 .include "questions.inc"
 .include "topics.inc"
 .include "duel.inc"
+.include "sign.inc"
 blankrows: .byte 0,0,0,0,0
 
 .segment "HOOKS"
@@ -484,5 +535,4 @@ blankrows: .byte 0,0,0,0,0
         jmp gen_hook        ; $BF06
         jmp draw_hook       ; $BF09
         jmp duel_hook       ; $BF0C
-        jmp pause_on        ; $BF0F
-        jmp pause_off       ; $BF12
+

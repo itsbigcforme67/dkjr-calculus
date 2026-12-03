@@ -70,6 +70,8 @@ def main():
     open(os.path.join(BUILD, 'questions.inc'), 'w').write(asm_inc(qs))
     # Calculate A/B duel cards (bank 3 tiles)
     da, db = questions.duel_questions()
+    import sign
+    sign_rows = sign.make(chr0)
     L = []
     for name, dq in (('a', da), ('b', db)):
         L.append('dtable_%s:' % name)
@@ -77,14 +79,23 @@ def main():
         for i, q in enumerate(dq):
             v = abs(q.answer)
             L.append('d%s%d:   .byte $%02X,%d,%d,%d' % (name, i, 0x86 if q.answer < 0 else 0x85, v // 100, v // 10 % 10, v % 10))
-            for r in q.tiles:
+            rows = [r for r in q.tiles if r]
+            w = max(len(r) for r in rows)
+            pad = (28 - w) // 2
+            if len(rows) == 1:
+                L.append('        .byte 0')                     # one-liners go on the sign's lower row
+            for r in rows:
+                r = [0x24] * pad + r
                 L.append('        .byte %d%s' % (len(r), ''.join(',$%02X' % t for t in r)))
     for lab, txt in (('hdr_a', 'MAKE THIS NUMBER'), ('hdr_b', 'MAKE THIS (+ OR -)'), ('ftr', 'PRESS START TO RACE')):
         t = qtext.DUEL.encode(txt)
-        pad = (22 - len(t)) // 2
+        pad = (28 - len(t)) // 2
         t = [0x24] * pad + t
         L.append('%s:  .byte %d%s' % (lab, len(t), ''.join(',$%02X' % v for v in t)))
     open(os.path.join(BUILD, 'duel.inc'), 'w').write('\n'.join(L) + '\n')
+    open(os.path.join(BUILD, 'sign.inc'), 'w').write(
+        'signtop:   .byte %s\nsignbot:   .byte %s\nsignhands: .byte %s\n' % tuple(
+            ','.join('$%02X' % v for v in r) for r in sign_rows))
     tn = []
     for name in questions.TOPICS:
         t = qtext.encode(name)
@@ -100,8 +111,15 @@ def main():
     patch(prg, 0xE344, [0x84, 0xEA, 0x20, 0xC9, 0xE6], J(HK + 3) + [0xEA, 0xEA])  # board pick
     patch(prg, 0xE811, [0x20, 0x15, 0xEB], J(HK + 6))                       # make problem
     patch(prg, 0xDFC4, [0xA5, 0x4C, 0xF0], [0x4C, (HK + 12) & 0xFF, (HK + 12) >> 8])  # duel target
-    patch(prg, 0xCA16, [0x8D, 0x00, 0x20], J(HK + 15))                     # pause page on
-    patch(prg, 0xC9DF, [0x8D, 0x00, 0x20], J(HK + 18))                     # pause page off
+    # Calculate A/B top rows: Papa's wide sign in rows 0-3, WIN at row 4, boxes at rows 5-7
+    for rec, old, new in ((0xF88E, 0x62, 0xA2), (0xF894, 0x6C, 0xAC), (0xF89A, 0x63, 0xA3), (0xF89E, 0xA3, 0xE3),
+                          (0xF8A2, 0x73, 0xB3), (0xF8A8, 0x7D, 0xBD), (0xF8AE, 0x74, 0xB4), (0xF8B2, 0xB4, 0xF4),
+                          (0xF8B6, 0xC3, 0x83), (0xF8BD, 0xD4, 0x94)):
+        patch(prg, rec, [0x20, old], [0x20, new])                           # box / WIN screen records
+    patch(prg, 0xC24F, [0x89, 0x9A, 0x83, 0x94, 0x8B, 0x9C], [0xC9, 0xDA, 0xC3, 0xD4, 0xCB, 0xDC])  # box value addrs
+    patch(prg, 0xC279, [0x62, 0x73], [0xA2, 0xB3])                         # box erase/redraw base
+    patch(prg, 0xE116, [0xA9, 0x30], [0xA9, 0x20])                         # win-mark sprites up 2 rows
+    patch(prg, 0xF766, [0x40, 0x50, 0x50, 0x90, 0x60, 0x50, 0x50, 0x10], [0xAA] * 8)  # rows 0-3: palette 2
     patch(prg, 0xE6C0, [0x20, 0xD7, 0xED], [0xEA, 0xEA, 0xEA])               # don't draw operands (= answer!)
     patch(prg, 0xEE97, [0xA9, 0x00, 0x20], [0x4C, (HK + 9) & 0xFF, (HK + 9) >> 8])  # draw problem
 
@@ -122,10 +140,7 @@ def main():
     logo.apply(chr2, prg, patch)
     chr3 = bytearray(chr0)                       # bank 3: Calculate A/B pause page = question cards
     for t, bm in qtext.DUEL.TILES.items():
-        chr3[0x1000 + t * 16:0x1000 + t * 16 + 16] = glyphs.tile_bytes(bm, 1)
-    qm = glyphs.tile_bytes(glyphs._parse(glyphs.BIG['?']), 1)
-    for c in (chr0,):                            # '?' for Papa's sign, in an old MATH-logo tile
-        c[0x1000 + 0xE3 * 16:0x1000 + 0xE3 * 16 + 16] = qm
+        chr3[0x1000 + t * 16:0x1000 + t * 16 + 16] = bm if isinstance(bm, bytes) else glyphs.tile_bytes(bm, 1)
 
     hdr = bytes([0x4E, 0x45, 0x53, 0x1A, 2, 4, 0x31, 0, 0, 0, 0, 0, 0, 0, 0, 0])
     out = hdr + newbank + bytes(prg) + bytes(chr0) + bytes(chr1) + bytes(chr2) + bytes(chr3)

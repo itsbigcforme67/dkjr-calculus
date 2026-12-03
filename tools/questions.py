@@ -91,7 +91,15 @@ def duel_questions():
     out = []
     for f, ok in ((bank.load_duel_a, lambda a: 10 <= a <= 99), (bank.load_duel_b, lambda a: 10 <= abs(a) <= 999)):
         qs = []
-        f(lambda rows, a, c: qs.append(Q(rows, a, c, qtext.DUEL)))
+
+        def add(rows, a, c):
+            # "f(x) = ..." over "f'(a) = ?" reads better as one line on the wide sign
+            if len(rows) == 2 and rows[0].startswith('f(x) =') and rows[1].startswith('f') and rows[1].endswith('= ?'):
+                one = rows[0] + '    ' + rows[1]
+                if qtext.measure(one) <= 28:
+                    rows = [one]
+            qs.append(Q(rows, a, c, qtext.DUEL))
+        f(add)
         assert len(qs) == 24
         for qq in qs:
             assert ok(qq.answer), qq.rows
