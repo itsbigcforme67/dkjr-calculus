@@ -46,5 +46,26 @@ def main(out):
         sheet.save(os.path.join(out, '%d_%s.png' % (ti + 1, topic.replace('/', ''))))
 
 
+def duels(out):
+    rom = open(ROM, 'rb').read()
+    c = bytearray(rom[16 + 0x4000:16 + 0x6000])
+    da, db = questions.duel_questions()
+    for t, bm in qtext.DUEL.TILES.items():
+        c[0x1000 + t * 16:0x1000 + t * 16 + 16] = glyphs.tile_bytes(bm, 1)
+    for name, qs in (('A_CALC_DUEL', da), ('B_SIGNED_DUEL', db)):
+        W, H = 22 * 8 + 16, 7 * 8 + 8
+        sheet = Image.new('RGB', (W * 4, H * 6), (0, 0, 0))
+        for i, q in enumerate(qs):
+            ox, oy = (i % 4) * W + 8, (i // 4) * H + 4
+            for r, row in enumerate(q.tiles):
+                for cx, t in enumerate(row):
+                    draw_tile(sheet, c, t, ox + cx * 8, oy + r * 8, (255, 255, 255))
+            ans = [glyphs.GAME_FONT[ch] for ch in str(q.answer)]
+            for cx, t in enumerate(ans):
+                draw_tile(sheet, c, t, ox + (22 - len(ans) + cx) * 8, oy + 6 * 8, (120, 255, 120))
+        sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save(os.path.join(out, name + '.png'))
+
+
 if __name__ == '__main__':
     main(sys.argv[1])
+    duels(sys.argv[1])

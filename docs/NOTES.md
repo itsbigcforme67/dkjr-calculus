@@ -35,13 +35,28 @@ Original: NROM-128 (16 KB PRG at $C000, 8 KB CHR, no free space). Hack: mapper 3
 | $F6D9, $F90B | "+-×÷ EXERCISE" | "CALC EXERCISE" |
 | $F945-$F99E | board rows | topic names |
 | $F638.. | MATH logo rows | CALCULUS logo tiles (bank 2) |
+| $DFC4 | LDA $4C; BEQ       | JMP duel_hook: after the original random target, replace it with a duel question (digits $051E-$0520, sign $0521, Papa's sign tiles $051A-$051D = " ?? "), queue the card, JSR $C9EC (pause) |
+| $CA16 | STA $2000 (pause page on) | JSR pause_on: also CHR bank 3 in Calculate A/B |
+| $C9DF | STA $2000 (pause page off) | JSR pause_off: back to bank 0 |
+| $F6BD/$F6CB | CALCULATE A/B | CALC DUEL / SIGNED DUEL |
 
-Bank choice (every NMI): title -> 2; $4A >= 2 -> 1; else 0. When leaving the title the logo
+Calculate A/B: in play $4A = 1 for both; $EF = 0 for A (2-digit targets 10-99), 1 for B
+(3 digits, random sign, players start on a value from $C1B6 with the target's sign).
+$4C = attract demo (left alone). $EB = paused; pausing shows nametable 1 (Papa + PAUSE)
+with sprites off. The win check ($D4F4 -> $D52C) compares the player's value ($03F2 sign,
+$03F4.. digits) with $051E-$0521, so the override needs nothing else.
+Question card: drawn into nametable 1 rows 3-11 (attributes $27C0-$27D7 = palette 2) one
+row per NMI; sel_hook clears it again before the calc exercise uses its own pause page.
+CHR bank 3: copy of bank 0 with the duel glyphs in every tile the pause page doesn't use.
+Bank 0 tile $E3 (old MATH logo piece) = '?'.
+
+Bank choice (every NMI): title -> 2; $4A >= 2 -> 1; Calculate A/B with the pause page showing -> 3; else 0. When leaving the title the logo
 bank is held one extra frame because the game clears the title a frame after $49 drops.
 The NMI hook adds a little time per frame, so the game's random numbers in Calculate A/B
 come out different from the original; the graphics are identical.
 
 ## Question bank
+Duel sets: `bank.load_duel_a/_b` (24 each), typeset with their own tile set (`qtext.DUEL`).
 `tools/bank.py`: markup -> `tools/qtext.py` (fixed glyphs + packed super/subscript tiles,
 deduplicated; 116 of 123 free tiles used). Every question has an independent sympy/mpmath
 check; `tools/verify.py` lists them all and the build refuses a wrong answer. Answers are

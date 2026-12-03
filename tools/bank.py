@@ -556,3 +556,63 @@ def load(q):
           '',
           'FIND exp(-2I/{pi})'],
       2, lambda: sp.exp(-2 * sp.integrate(sp.log(sp.sin(x)), (x, 0, pi / 2)) / pi))
+
+
+# ==================================================================== DUELS
+# Calculate A -> CALC DUEL: quick questions, answers 10..99 (the target is 2 digits).
+# Calculate B -> SIGNED DUEL: answers -999..-10 or 10..999 (B targets carry a sign).
+def load_duel_a(q):
+    q(['f(x) = x^3', '', "f'(4) = ?"], 48, lambda: sp.diff(x**3, x).subs(x, 4))
+    q(['{it}^6', '{ib}_0 2x dx'], 36, lambda: sp.integrate(2 * x, (x, 0, 6)))
+    q(['lim sin(12x)/x', 'x{to}0'], 12, lambda: lim0(sp.sin(12 * x) / x))
+    q(['f(x) = (x^2+1)^3', '', "f'(1) = ?"], 24, lambda: sp.diff((x**2 + 1)**3, x).subs(x, 1))
+    q(['{it}^e', '{ib}_1 30/x dx'], 30, lambda: sp.integrate(30 / x, (x, 1, E)))
+    q(['{st}^i', '{sb}_n_=_0 40/2^n'], 80, lambda: sp.summation(40 / 2**n, (n, 0, oo)))
+    q(['f(x) = x^4', '', "f''(1) = ?"], 12, lambda: sp.diff(x**4, x, 2).subs(x, 1))
+    q(['f(x) = e^5^x', '', "f''(0) = ?"], 25, lambda: sp.diff(sp.exp(5 * x), x, 2).subs(x, 0))
+    q(['{it}^3', '{ib}_0 3x^2 dx'], 27, lambda: sp.integrate(3 * x**2, (x, 0, 3)))
+    q(['lim (x^2-49)/(x-7)', 'x{to}7'], 14, lambda: sp.limit((x**2 - 49) / (x - 7), x, 7))
+    q(["y' = 3y   y(0) = 2", '', 'y(ln 2) = ?'], 16, lambda: 2 * sp.exp(3 * sp.log(2)))
+    q(['SLOPE OF y = x^2+5x', 'AT x = 3'], 11, lambda: sp.diff(x**2 + 5 * x, x).subs(x, 3))
+    q(['{it}^p', '{ib}_0 10 sin x dx'], 20, lambda: sp.integrate(10 * sp.sin(x), (x, 0, pi)))
+    q(['f(x) = ln x', '', "f'(1/50) = ?"], 50, lambda: sp.diff(sp.log(x), x).subs(x, sp.Rational(1, 50)))
+    q(['lim ({rt}(x^2+40x) - x)', 'x{to}{inf}'], 20, lambda: sp.limit(sp.sqrt(x**2 + 40 * x) - x, x, oo))
+    q(['AVERAGE OF x^2', 'FROM x=0 TO x=6'], 12, lambda: sp.integrate(x**2, (x, 0, 6)) / 6)
+    q(['f(x) = x^4', '', "f'''(1) = ?"], 24, lambda: sp.diff(x**4, x, 3).subs(x, 1))
+    q(['lim (e^1^3^x - 1)/x', 'x{to}0'], 13, lambda: lim0((sp.exp(13 * x) - 1) / x))
+    q(['MAX OF 16x - x^2'], 64, lambda: sp.maximum(16 * x - x**2, x))
+    q(['{it}^2', '{ib}_-_2 (x^3+5) dx'], 20, lambda: sp.integrate(x**3 + 5, (x, -2, 2)))
+    q(['f(x) = {rt}x', '', "f'(1/400) = ?"], 10, lambda: sp.diff(sp.sqrt(x), x).subs(x, sp.Rational(1, 400)))
+    q(['{st}^1^0', '{sb}_k_=_1 k'], 55, lambda: sp.summation(k, (k, 1, 10)))
+    q(['A = AREA BETWEEN', 'y = x AND y = x^2', '', 'FIND 60 A'], 10,
+      lambda: 60 * sp.integrate(x - x**2, (x, 0, 1)))
+    q(['f(x) = x^3+x^2', '', "f''(5) = ?"], 32, lambda: sp.diff(x**3 + x**2, x, 2).subs(x, 5))
+
+
+def load_duel_b(q):
+    q(['f(x) = x^3-12x', '', "f'(0) = ?"], -12, lambda: sp.diff(x**3 - 12 * x, x).subs(x, 0))
+    q(['{it}^p', '{ib}_0 50x cos x dx'], -100, lambda: sp.integrate(50 * x * sp.cos(x), (x, 0, pi)))
+    q(['f(x) = x^5', '', "f'(-2) = ?"], 80, lambda: sp.diff(x**5, x).subs(x, -2))
+    q(['f(x) = x^4', '', "f'''(-3) = ?"], -72, lambda: sp.diff(x**4, x, 3).subs(x, -3))
+    q(['{it}^0', '{ib}_-_2 4x^3 dx'], -16, lambda: sp.integrate(4 * x**3, (x, -2, 0)))
+    q(['lim (cos 20x - 1)/x^2', 'x{to}0'], -200, lambda: lim0((sp.cos(20 * x) - 1) / x**2))
+    q(['f(x) = 999 cos x', '', "f'({pi}/2) = ?"], -999, lambda: sp.diff(999 * sp.cos(x), x).subs(x, pi / 2))
+    q(['f(x) = e^-^3^x', '', "f'''(0) = ?"], -27, lambda: sp.diff(sp.exp(-3 * x), x, 3).subs(x, 0))
+    q(['{it}^1', '{ib}_0 100 ln x dx'], -100, lambda: sp.integrate(100 * sp.log(x), (x, 0, 1)))
+    q(['f(x) = ln(1+x)', '', 'f^(^6^)(0) = ?'], -120, lambda: sp.diff(sp.log(1 + x), x, 6).subs(x, 0))
+    q(['f(x) = x^2 sin x', '', 'f^(^5^)(0) = ?'], -20, lambda: sp.diff(x**2 * sp.sin(x), x, 5).subs(x, 0))
+    q(['MIN OF x^3 - 27x', 'FOR x POSITIVE'], -54,
+      lambda: sp.Min(*[(x**3 - 27 * x).subs(x, c) for c in sp.solve(sp.diff(x**3 - 27 * x, x), x) if c > 0]))
+    q(['{it}^6', '{ib}_0 (x^2-6x) dx'], -36, lambda: sp.integrate(x**2 - 6 * x, (x, 0, 6)))
+    q(["y' = y   y(0) = -7", '', 'y(ln 9) = ?'], -63, lambda: -7 * sp.exp(sp.log(9)))
+    q(['f(x) = 10/x', '', "f'''(1) = ?"], -60, lambda: sp.diff(10 / x, x, 3).subs(x, 1))
+    q(['{st}^i', '{sb}_n_=_0 -300/4^n'], -400, lambda: sp.summation(-300 / 4**n, (n, 0, oo)))
+    q(['lim (1 - e^5^0^x)/x', 'x{to}0'], -50, lambda: lim0((1 - sp.exp(50 * x)) / x))
+    q(['f(x) = sin 4x', '', "f'''(0) = ?"], -64, lambda: sp.diff(sp.sin(4 * x), x, 3).subs(x, 0))
+    q(['SLOPE OF y = x^3-300x', 'AT x = 4'], -252, lambda: sp.diff(x**3 - 300 * x, x).subs(x, 4))
+    q(['{it}^3', '{ib}_0 (x^2-9) dx'], -18, lambda: sp.integrate(x**2 - 9, (x, 0, 3)))
+    q(['f(x) = 100/(1+x)', '', "f'(1) = ?"], -25, lambda: sp.diff(100 / (1 + x), x).subs(x, 1))
+    q(['lim ({rt}(x^2-30x) - x)', 'x{to}{inf}'], -15, lambda: sp.limit(sp.sqrt(x**2 - 30 * x) - x, x, oo))
+    q(['f(x) = x e^-^x', '', 'f^(^1^0^)(0) = ?'], -10, lambda: sp.diff(x * sp.exp(-x), x, 10).subs(x, 0))
+    q(['f(x) = x^3', 'NEWTON STEP FROM', 'x = 30,  NEXT x = ?'], 20,
+      lambda: 30 - sp.Integer(30)**3 / (3 * sp.Integer(30)**2))

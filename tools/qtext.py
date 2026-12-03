@@ -16,38 +16,45 @@ SLOT_LIST = [t for t in range(0xA3, 0xF5) if t not in (0xC4, 0xC5)] + [
 WIDTH = 22                   # question area: rows 6-10, columns 9-30
 ROWS = 5
 
-_free = list(SLOT_LIST)
-SLOTS = {}                   # fixed glyph name -> tile
-TILES = {}                   # tile -> 8x8 bitmap (everything we place in bank 1)
-_packed = {}                 # bitmap key -> tile
-
-for _k, _art in glyphs.BIG.items():
-    _bm = glyphs._parse(_art)
-    _t = _free.pop(0)
-    SLOTS[_k] = _t
-    TILES[_t] = _bm
 
 
-def _key(bm):
-    return tuple(tuple(r) for r in bm)
+class TileSet:
+    """One CHR bank's worth of free tiles: fixed glyphs first, then packed script tiles."""
 
+    def __init__(self, slots):
+        self.free = list(slots)
+        self.total = len(slots)
+        self.SLOTS = {}          # fixed glyph name -> tile
+        self.TILES = {}          # tile -> 8x8 bitmap
+        self.packed = {}
+        for k, art in glyphs.BIG.items():
+            bm = glyphs._parse(art)
+            t = self.free.pop(0)
+            self.SLOTS[k] = t
+            self.TILES[t] = bm
 
-def _alloc(bm):
-    k = _key(bm)
-    if k not in _packed:
-        if not _free:
-            raise ValueError('out of bank-1 tiles')
-        t = _free.pop(0)
-        _packed[k] = t
-        TILES[t] = bm
-    return _packed[k]
+    def alloc(self, bm):
+        key = tuple(tuple(r) for r in bm)
+        if key not in self.packed:
+            if not self.free:
+                raise ValueError('out of tiles in this bank')
+            t = self.free.pop(0)
+            self.packed[key] = t
+            self.TILES[t] = bm
+        return self.packed[key]
+
+    def used(self):
+        return self.total - len(self.free), self.total
+
+    def encode(self, s):
+        return _encode(self, s)
 
 
 def _width(c):
     return max(len(r.rstrip('.')) for r in glyphs.SMALL[c])
 
 
-def _pack(run, top):
+def _pack(ts, run, top):
     W = sum(_width(c) + 1 for c in run) - 1
     nt = (W + 7) // 8
     canvas = [[0] * (nt * 8) for _ in range(8)]
@@ -58,7 +65,7 @@ def _pack(run, top):
                 if ch == '1':
                     canvas[top + yy][x + xx] = 1
         x += _width(c) + 1
-    return [_alloc([canvas[y][i * 8:i * 8 + 8] for y in range(8)]) for i in range(nt)]
+    return [ts.alloc([canvas[y][i * 8:i * 8 + 8] for y in range(8)]) for i in range(nt)]
 
 
 def tokens(s):
@@ -76,24 +83,24 @@ def tokens(s):
     return out
 
 
-def encode(s):
+def _encode(ts, s):
     t = []
     run, kind = [], None
     for k in tokens(s) + [None]:
         if k is not None and len(k) == 2 and k[0] in '^_':
             if kind and kind != k[0]:
-                t += _pack(run, 0 if kind == '^' else 3); run = []
+                t += _pack(ts, run, 0 if kind == '^' else 3); run = []
             if k[1] not in glyphs.SMALL:
                 raise ValueError('no small glyph %r in %r' % (k, s))
             kind = k[0]; run.append(k[1]); continue
         if run:
-            t += _pack(run, 0 if kind == '^' else 3); run, kind = [], None
+            t += _pack(ts, run, 0 if kind == '^' else 3); run, kind = [], None
         if k is None:
             break
         if k in glyphs.GAME_FONT:
             t.append(glyphs.GAME_FONT[k])
-        elif k in SLOTS:
-            t.append(SLOTS[k])
+        elif k in ts.SLOTS:
+            t.append(ts.SLOTS[k])
         else:
             raise ValueError('no glyph for %r in %r' % (k, s))
     if len(t) > WIDTH:
@@ -101,5 +108,20 @@ def encode(s):
     return t
 
 
+# pause screen (second nametable) in Calculate A/B: Papa + PAUSE sign + girder + font
+PAUSE_USED = set(range(0x00, 0x25)) | {0x95, 0x9A, 0x9F, 0x90, 0x50, 0x51, 0x52, 0x53, 0x91, 0x96, 0x9B, 0xF8,
+    0x92, 0x97, 0x9C, 0xA0, 0x93, 0x98, 0x9D, 0xA1, 0x94, 0x99, 0x9E, 0xA2, 0x42, 0x46, 0x4A, 0x4E, 0x3E,
+    0x43, 0x47, 0x4B, 0x4F, 0x3F, 0x69, 0x85, 0x86, 0x87, 0x88, 0xC5}
+DUEL_SLOT_LIST = [t for t in range(0x100) if t not in PAUSE_USED]
+
+EX = TileSet(SLOT_LIST)          # bank 1: board + calc exercise
+DUEL = TileSet(DUEL_SLOT_LIST)   # bank 3: Calculate A/B question cards (pause screen)
+SLOTS, TILES = EX.SLOTS, EX.TILES
+
+
+def encode(s):
+    return EX.encode(s)
+
+
 def used():
-    return len(SLOT_LIST) - len(_free), len(SLOT_LIST)
+    return EX.used()

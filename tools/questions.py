@@ -12,7 +12,7 @@ PER_TOPIC = 12
 
 
 class Q:
-    def __init__(self, rows, answer, check):
+    def __init__(self, rows, answer, check, ts=None):
         assert len(rows) <= qtext.ROWS
         rows = list(rows)
         # breathing room: a blank line before the closing FIND/answer line if it fits
@@ -21,7 +21,8 @@ class Q:
         self.rows = rows
         self.answer = answer
         self.check = check
-        self.tiles = [qtext.encode(r) for r in rows] + [[] for _ in range(qtext.ROWS - len(rows))]
+        ts = ts or qtext.EX
+        self.tiles = [ts.encode(r) for r in rows] + [[] for _ in range(qtext.ROWS - len(rows))]
 
 
 BANK = {t: [] for t in TOPICS}
@@ -83,3 +84,18 @@ def patch_board(prg, patch):
     o = start - 0xC000
     old = list(prg[o:o + n])
     patch(prg, start, old, data)
+
+
+def duel_questions():
+    import bank
+    out = []
+    for f, ok in ((bank.load_duel_a, lambda a: 10 <= a <= 99), (bank.load_duel_b, lambda a: 10 <= abs(a) <= 999)):
+        qs = []
+        f(lambda rows, a, c: qs.append(Q(rows, a, c, qtext.DUEL)))
+        assert len(qs) == 24
+        for qq in qs:
+            assert ok(qq.answer), qq.rows
+            good, v = verify(qq)
+            assert good, ('WRONG ANSWER', qq.rows, qq.answer, v)
+        out.append(qs)
+    return out
