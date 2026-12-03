@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donkey Kong Jr. Calculus</title>
+<meta name="description" content="A romhack of Donkey Kong Jr. Math for the NES where every problem is real calculus.">
+<style>
+  :root { --bg:#0b0b14; --panel:#151526; --ink:#e9e9f2; --dim:#9a9ab5; --pink:#ff7a8a; --blue:#58a6ff; --green:#7ee787; --line:#2a2a44; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 4px; letter-spacing: .5px; }
+  h1 .calc { color: var(--pink); }
+  h2 { margin: 48px 0 12px; font-size: 24px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  p.lead { color: var(--dim); font-size: 18px; margin-top: 0; }
+  img.nes { image-rendering: pixelated; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); background:#000; display:block; }
+  .hero { display:grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; margin-top: 24px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  figure { margin:0; }
+  figcaption { color: var(--dim); font-size: 14px; margin-top: 6px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .btn { display:inline-block; background: var(--pink); color:#1a0a0e; font-weight: 700; padding: 10px 18px; border-radius: 8px; text-decoration:none; border:0; cursor:pointer; font-size:16px; }
+  .btn.secondary { background: transparent; color: var(--ink); border:1px solid var(--line); }
+  .btn:disabled { opacity:.5; cursor: default; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td, th { text-align:left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; }
+  #status { margin-top: 12px; min-height: 1.6em; }
+  .ok { color: var(--green); } .bad { color: var(--pink); }
+  ol li, ul li { margin: 4px 0; }
+  .topics { display:flex; flex-wrap:wrap; gap:8px; margin: 8px 0 0; padding:0; list-style:none; }
+  .topics li { border:1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 14px; }
+  footer { margin-top: 56px; color: var(--dim); font-size: 13px; }
+  a { color: var(--blue); }
+  @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <div>
+      <h1>Donkey Kong Jr. <span class="calc">Calculus</span></h1>
+      <p class="lead">A romhack of <em>Donkey Kong Jr. Math</em> (NES, 1983) where Papa stops asking for 74&nbsp;+&nbsp;26 and starts asking for
+        lim<sub>x→0</sub> (tan sin x − sin tan x)/x⁷.</p>
+      <p>108 exercise questions across nine topics, from limits to Putnam problems, plus two head-to-head calculus duels.
+        The game's own answer engine grades you. Every answer in the bank was checked by a computer algebra system before it went in.</p>
+      <p><a class="btn" href="#patch">Patch your ROM</a>
+         <a class="btn secondary" href="https://github.com/itsbigcforme67/dkjr-calculus/releases/tag/v1.0">Release v1.0</a></p>
+    </div>
+    <figure><img class="nes" src="img/title.png" alt="Title screen: DONKEY KONG JR. CALCULUS"></figure>
+  </div>
+
+  <h2>Three modes</h2>
+  <div class="grid">
+    <figure><img class="nes" src="img/putnam.png" alt="Exercise mode question"><figcaption><b>CALC EXERCISE</b> (1 player): pick a topic on Papa's board, answer 10 questions. Dial each digit on a chain, swing left to lock it in.</figcaption></figure>
+    <figure><img class="nes" src="img/duel.png" alt="Calc duel"><figcaption><b>CALC DUEL</b> (2 players): Papa holds the question on a wide sign. Race to build the answer (10–99) out of vine digits and + − × ÷.</figcaption></figure>
+    <figure><img class="nes" src="img/signed.png" alt="Signed duel"><figcaption><b>SIGNED DUEL</b> (2 players): harder questions with answers from −999 to 999. Players start on a number, as in the original Calculate B.</figcaption></figure>
+  </div>
+
+  <h2>Exercise topics</h2>
+  <ul class="topics">
+    <li>Limits</li><li>d/dx</li><li>Integrals</li><li>Improper integrals</li><li>Series</li><li>Taylor</li><li>Multivariable</li><li>Diff. equations</li><li>Putnam</li>
+  </ul>
+  <div class="grid" style="margin-top:18px">
+    <figure><img class="nes" src="img/board.png" alt="Topic board"><figcaption>Climb the chain on the left of the board and press RIGHT at a topic. They get harder going down.</figcaption></figure>
+    <figure><img class="nes" src="img/integrals.png" alt="22/7 integral"><figcaption>The famous ∫₀¹ x⁴(1−x)⁴/(1+x²) dx = 22/7 − π. When a value isn't a whole number, the question says what to enter.</figcaption></figure>
+    <figure><img class="nes" src="img/card.png" alt="Pause card"><figcaption>In the duels, pausing (START) shows the question big.</figcaption></figure>
+  </div>
+
+  <h2 id="patch">Patch your ROM</h2>
+  <div class="panel">
+    <p>You need your own dump of <b>Donkey Kong Jr. Math (USA, Europe)</b>. No ROM is provided here.
+       Patching happens in your browser; nothing is uploaded.</p>
+    <p><input type="file" id="rom" accept=".nes,.NES"> <button class="btn" id="go" disabled>Patch &amp; download</button></p>
+    <div id="status" class="mono"></div>
+    <details style="margin-top:10px"><summary>Or patch by hand</summary>
+      <p>Download <a href="dkjr_calculus_v1.0.bps">dkjr_calculus_v1.0.bps</a> (also on the
+        <a href="https://github.com/itsbigcforme67/dkjr-calculus/releases/tag/v1.0">release page</a>) and apply it with any BPS patcher,
+        for example <a href="https://www.marcrobledo.com/RomPatcher.js/">Rom Patcher JS</a>, Floating IPS or beat.</p>
+      <table>
+        <tr><th></th><th>Source ROM</th><th>Patched ROM</th></tr>
+        <tr><td>Size</td><td class="mono">24,592 bytes (16-byte iNES header)</td><td class="mono">65,552 bytes</td></tr>
+        <tr><td>CRC32</td><td class="mono">8622720C</td><td class="mono">3B73DB22</td></tr>
+        <tr><td>SHA-1</td><td class="mono">f1564e6814945708db2b94ddce153ed0d5c8f5f0</td><td class="mono">8f0618f516ecff325916c7a5e949c183d6cb1425</td></tr>
+        <tr><td>Without header</td><td class="mono">CRC32 0504B007</td><td class="mono">CRC32 7458C13E</td></tr>
+      </table>
+      <p>The patched game is mapper 3 (CNROM, 32&nbsp;KB PRG + 32&nbsp;KB CHR) and should run in any NES emulator or flash cart. The browser patcher above also accepts the same dump with a different header, or with no header.</p>
+    </details>
+  </div>
+
+  <h2>How to play</h2>
+  <ol>
+    <li><b>CALC EXERCISE:</b> jump (A) onto the chain at the left edge of the board, climb to a topic, press RIGHT.</li>
+    <li>Answers go in ones digit first. Jump onto the chain under the box the purple bird marks, climb until the box shows your digit (higher = bigger), then move LEFT onto the next chain to lock it. After the last digit, move left once more.</li>
+    <li>B clears your digits. Pushing the <b>?</b> box up to Papa shows the answer, for no points.</li>
+    <li><b>Duels:</b> work out the answer on Papa's sign, then build it on the vines like the original Calculate A/B. First to hit it wins the round.</li>
+  </ol>
+
+  <h2>How it was made</h2>
+  <p>Built from a disassembly of the original game. The cartridge was enlarged from 16 KB to 32 KB of code and from 8 KB to 32 KB of graphics, and the new code
+     feeds questions into the game's own addition engine, so its digit entry and grading do the marking. The math font, the CALCULUS logo and
+     Papa's wide sign are new pixel art. Every question has an independent sympy/mpmath check, and the build refuses to finish if any answer is wrong.
+     Source, tools and technical notes: <a href="https://github.com/itsbigcforme67/dkjr-calculus">github.com/itsbigcforme67/dkjr-calculus</a>.</p>
+
+  <footer>
+    Fan-made hack, not affiliated with or endorsed by Nintendo. Donkey Kong Jr. Math © 1983 Nintendo.
+    This site distributes a patch only; you need your own copy of the game.
+  </footer>
+</main>
+<script>
+// --- CRC32 ---
+const T = new Uint32Array(256);
+for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+const hex = v => v.toString(16).toUpperCase().padStart(8, '0');
+
+// --- BPS ---
+function applyBPS(src, p) {
+  if (String.fromCharCode(...p.slice(0, 4)) !== 'BPS1') throw 'not a BPS patch';
+  let i = 4;
+  const rd = () => { let n = 0, s = 1; for (;;) { const x = p[i++]; n += (x & 0x7F) * s; if (x & 0x80) return n; s *= 128; n += s; } };
+  const ss = rd(), ts = rd(), ms = rd(); i += ms;
+  const out = new Uint8Array(ts); let o = 0, srel = 0, trel = 0;
+  const end = p.length - 12;
+  while (i < end) {
+    const d = rd(), len = (d >> 2) + 1, t = d & 3;
+    if (t === 0) { for (let k = 0; k < len; k++, o++) out[o] = src[o]; }
+    else if (t === 1) { for (let k = 0; k < len; k++) out[o++] = p[i++]; }
+    else if (t === 2) { const v = rd(); srel += (v & 1 ? -1 : 1) * (v >> 1); for (let k = 0; k < len; k++) out[o++] = src[srel++]; }
+    else { const v = rd(); trel += (v & 1 ? -1 : 1) * (v >> 1); for (let k = 0; k < len; k++) out[o++] = out[trel++]; }
+  }
+  const le = j => (p[j] | p[j+1] << 8 | p[j+2] << 16 | p[j+3] << 24) >>> 0;
+  if (crc32(src) !== le(p.length - 12)) throw 'source CRC mismatch';
+  if (crc32(out) !== le(p.length - 8)) throw 'output CRC mismatch';
+  return out;
+}
+
+const HEADER = [0x4E,0x45,0x53,0x1A,0x01,0x01,0x01,0x08,0x00,0x00,0x00,0x00,0x02,0x00,0x00,0x01];
+const SRC_CRC = 0x8622720C, BODY_CRC = 0x0504B007;
+const st = document.getElementById('status'), go = document.getElementById('go');
+let rom = null;
+const say = (msg, cls) => { st.textContent = msg; st.className = 'mono ' + (cls || ''); };
+
+document.getElementById('rom').addEventListener('change', async e => {
+  rom = null; go.disabled = true;
+  const f = e.target.files[0]; if (!f) return;
+  let b = new Uint8Array(await f.arrayBuffer());
+  if (crc32(b) === SRC_CRC) { rom = b; }
+  else {
+    const body = b.length === 24592 ? b.slice(16) : b.length === 24576 ? b : null;
+    if (body && crc32(body) === BODY_CRC) { rom = new Uint8Array(24592); rom.set(HEADER, 0); rom.set(body, 16); }
+  }
+  if (rom) { say('✓ Donkey Kong Jr. Math (USA, Europe) recognised (CRC32 8622720C).', 'ok'); go.disabled = false; }
+  else say('✗ Not the expected ROM (got CRC32 ' + hex(crc32(b)) + ', ' + b.length + ' bytes). Need Donkey Kong Jr. Math (USA, Europe), CRC32 8622720C.', 'bad');
+});
+
+go.addEventListener('click', async () => {
+  try {
+    const p = new Uint8Array(await (await fetch('dkjr_calculus_v1.0.bps')).arrayBuffer());
+    const out = applyBPS(rom, p);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out], { type: 'application/octet-stream' }));
+    a.download = 'Donkey Kong Jr. Calculus (v1.0).nes';
+    a.click();
+    say('✓ Patched (CRC32 ' + hex(crc32(out)) + '). Download started.', 'ok');
+  } catch (err) { say('✗ ' + err, 'bad'); }
+});
+</script>
+</body>
+</html>

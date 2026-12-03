@@ -1,4 +1,7 @@
-# STATUS (2026-12-03)
+# STATUS (2026-12-03): v1.0 released
+
+Public: github.com/itsbigcforme67/dkjr-calculus (Pages from /docs, release v1.0 = the .bps).
+Page screenshots: tools/pageshots.py docs/img. Page patcher tested headless (normal/no/old header).
 
 Done, playable:
 - 9 topics x 12 questions, all answers CAS-verified (tools/verify.py: 0 failures).

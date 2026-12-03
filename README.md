@@ -1,12 +1,18 @@
 # DONKEY KONG JR. CALCULUS
 
+**Page + in-browser patcher: https://itsbigcforme67.github.io/dkjr-calculus/**
+**Download: [v1.0 release](https://github.com/itsbigcforme67/dkjr-calculus/releases/tag/v1.0)** (BPS patch; bring your own ROM)
+
+![title](docs/img/title.png) ![exercise](docs/img/putnam.png) ![duel](docs/img/duel.png)
+
 A romhack of *Donkey Kong Jr. Math* (NES, USA/Europe) that turns the "+-×÷ EXERCISE" mode
 into **CALC EXERCISE**: 9 topics × 12 genuinely hard calculus questions, typeset with a
 new math font (∫ Σ π ∞ ∂ √, superscripts, subscripts, fraction bars) and graded by the
 game's own answer engine.
 
-Input ROM (not in this repo): `Donkey Kong Jr. Math (USA, Europe).nes`,
+Input ROM (not in this repo): `Donkey Kong Jr. Math (USA, Europe).nes`, CRC32 `8622720C`,
 sha1 `f1564e6814945708db2b94ddce153ed0d5c8f5f0`. Put it in `orig/`.
+Patched v1.0: CRC32 `3B73DB22`, sha1 `8f0618f516ecff325916c7a5e949c183d6cb1425`.
 
 ## Build
 
@@ -47,3 +53,8 @@ worth 18, which is what its recorded inputs build).
 ## How it works
 
 See `docs/NOTES.md`.
+
+## Legal
+
+Fan-made hack, not affiliated with or endorsed by Nintendo. This repository contains only
+original code, art, questions and a BPS patch; no ROM or data extracted from the game.
