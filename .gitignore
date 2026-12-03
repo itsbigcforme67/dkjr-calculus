@@ -1,0 +1,9 @@
+orig/
+work/
+build/*.nes
+build/*.o
+build/*.bin
+build/*.lst
+build/*.map
+build/*.inc
+__pycache__/
