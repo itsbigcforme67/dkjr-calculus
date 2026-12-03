@@ -1,6 +1,6 @@
 # STATUS (2026-12-03): v1.0 released
 
-Repo github.com/itsbigcforme67/dkjr-calculus, made PRIVATE again by the owner on 3 Dec (Pages off).
+Repo github.com/itsbigcforme67/dkjr-calculus, PUBLIC again on 3 Dec after the Rom Patcher JS check (Pages on, from /docs).
 Release v1.0 = the .bps, notes trimmed to 2 lines on request. Page (docs/index.html) has no
 in-browser patcher (owner's call): screenshots + link to the release. tools/pageshots.py docs/img.
 
